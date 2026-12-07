@@ -4,7 +4,23 @@
 
 function getProgress() {
   const defaults = { done: [], unlockedLevels: [1], scores: [], user: null };
-  return JSON.parse(localStorage.getItem('tc_progress') || JSON.stringify(defaults));
+  try {
+    const saved = JSON.parse(localStorage.getItem('tc_progress') || 'null');
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return { ...defaults };
+    const lessonIds = new Set(LESSONS.map(lesson => lesson.id));
+    const done = Array.isArray(saved.done) ? [...new Set(saved.done.filter(id => lessonIds.has(id)))] : [];
+    const unlockedLevels = Array.isArray(saved.unlockedLevels)
+      ? [...new Set(saved.unlockedLevels.filter(level => Number.isInteger(level) && level >= 1 && level <= 4))]
+      : [1];
+    if (!unlockedLevels.includes(1)) unlockedLevels.unshift(1);
+    const scores = Array.isArray(saved.scores) ? saved.scores.filter(entry =>
+      entry && Number.isInteger(entry.level) && entry.level >= 1 && entry.level <= 4 &&
+      Number.isFinite(entry.score) && entry.score >= 0 && entry.score <= 100 && typeof entry.passed === 'boolean'
+    ) : [];
+    return { ...defaults, ...saved, done, unlockedLevels, scores };
+  } catch {
+    return { ...defaults };
+  }
 }
 
 function saveProgress(data) {
@@ -24,6 +40,11 @@ function getCurrentUser() {
 // ════════════════════════════════
 
 function showPage(id) {
+  if (id !== 'quiz') {
+    stopQuizTimer();
+    clearTimeout(quizAdvanceTimeout);
+    if (quizQs.length) quizSubmitted = true;
+  }
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
 
   const page = document.getElementById('page-' + id);
@@ -176,9 +197,11 @@ function loadLesson(id) {
   const lesson = LESSONS.find(l => l.id === id);
   if (!lesson) return;
 
+  const progress = getProgress();
+  if (!progress.unlockedLevels.includes(lesson.level)) return;
+
   currentLessonId = id;
 
-  const progress = getProgress();
   if (!progress.done.includes(id)) {
     progress.done.push(id);
     saveProgress(progress);
@@ -204,9 +227,10 @@ function loadLesson(id) {
     prevBtn.style.display = 'none';
   }
 
-  if (index < LESSONS.length - 1) {
+  const nextLesson = LESSONS[index + 1];
+  if (nextLesson && nextLesson.level === lesson.level) {
     nextBtn.style.display = 'inline-flex';
-    nextBtn.onclick = () => loadLesson(LESSONS[index + 1].id);
+    nextBtn.onclick = () => loadLesson(nextLesson.id);
   } else {
     nextBtn.style.display = 'none';
   }
@@ -247,8 +271,16 @@ let quizIndex   = 0;
 let quizAnswers = [];
 let quizTimer   = null;
 let quizSeconds = 420; // 7 minutes
+let quizAdvanceTimeout = null;
 
 function startQuiz(level) {
+  const progress = getProgress();
+  const levelLessons = LESSONS.filter(lesson => lesson.level === level);
+  if (!Number.isInteger(level) || !QUIZ_DATA[level] || !levelLessons.length ||
+      !progress.unlockedLevels.includes(level) ||
+      !levelLessons.every(lesson => progress.done.includes(lesson.id))) return;
+
+  quizSubmitted = false;
   quizLevel   = level;
   quizQs      = [...QUIZ_DATA[level]];
   quizIndex   = 0;
@@ -290,6 +322,7 @@ function renderQuestion() {
 }
 
 function answerQuestion(chosen, btn) {
+  if (quizSubmitted || !quizQs[quizIndex]) return;
   const q       = quizQs[quizIndex];
   const allBtns = document.querySelectorAll('.option');
   const fb      = document.getElementById('feedback-msg');
@@ -309,7 +342,9 @@ function answerQuestion(chosen, btn) {
     quizAnswers.push(false);
   }
 
-  setTimeout(() => {
+  quizAdvanceTimeout = setTimeout(() => {
+    quizAdvanceTimeout = null;
+    if (quizSubmitted) return;
     if (quizIndex < quizQs.length - 1) {
       quizIndex++;
       renderQuestion();
@@ -322,7 +357,7 @@ function answerQuestion(chosen, btn) {
 // ── Timer ──
 
 function startTimer() {
-  clearInterval(quizTimer);
+  stopQuizTimer();
   updateTimerDisplay();
 
   quizTimer = setInterval(() => {
@@ -334,6 +369,13 @@ function startTimer() {
       submitQuiz();
     }
   }, 1000);
+}
+
+function stopQuizTimer() {
+  if (quizTimer !== null) {
+    clearInterval(quizTimer);
+    quizTimer = null;
+  }
 }
 
 function updateTimerDisplay() {
@@ -350,8 +392,12 @@ function updateTimerDisplay() {
 
 // ── Submit & Score ──
 
+let quizSubmitted = false;
+
 function submitQuiz() {
-  clearInterval(quizTimer);
+  if (quizSubmitted || !quizQs.length) return;
+  quizSubmitted = true;
+  stopQuizTimer();
 
   const correct = quizAnswers.filter(Boolean).length;
   const total   = quizQs.length;
@@ -388,7 +434,7 @@ function showResults(score, passed, correct, total) {
   document.getElementById('results-title').textContent    = passed ? '🎉 You Passed!' : '😕 Not Quite';
   document.getElementById('results-score-text').textContent = correct + ' / ' + total + ' correct';
   document.getElementById('results-msg').textContent = passed
-    ? 'Great job! Level ' + (quizLevel + 1) + ' is now unlocked. Keep going!'
+    ? (quizLevel < 4 ? 'Great job! Level ' + (quizLevel + 1) + ' is now unlocked. Keep going!' : 'Excellent work! You completed every level.')
     : 'You need 80% to pass. Review the lessons and try again!';
 
   const actions = document.getElementById('results-actions');

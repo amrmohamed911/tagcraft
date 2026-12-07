@@ -470,6 +470,15 @@
 
     let mode = 'login';
 
+    function readStoredObject(key, fallback) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || 'null');
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
     // redirect if already logged in
     if (localStorage.getItem('tc_user')) window.location.href = 'index.html';
 
@@ -516,36 +525,48 @@
     btnSubmit.addEventListener('click', () => {
       const user  = inpUser.value.trim();
       const pass  = inpPass.value;
-      const users = JSON.parse(localStorage.getItem('tc_users') || '{}');
+      const users = readStoredObject('tc_users', {});
 
       if (!user || !pass) return showMsg('Please fill in all fields.', 'error');
 
       if (mode === 'signup') {
         if (user.length < 3)           return showMsg('Username must be at least 3 characters.', 'error');
+        if (user.length > 24 || !/^[a-zA-Z0-9_-]+$/.test(user)) return showMsg('Use 3–24 letters, numbers, underscores, or hyphens for your username.', 'error');
         if (pass.length < 6)           return showMsg('Password must be at least 6 characters.', 'error');
         if (pass !== inpConfirm.value) return showMsg('Passwords do not match.', 'error');
-        if (users[user])               return showMsg('Username already taken. Try another.', 'error');
+        if (Object.keys(users).some(name => name.toLowerCase() === user.toLowerCase())) return showMsg('Username already taken. Try another.', 'error');
 
         // save account
         users[user] = pass;
         localStorage.setItem('tc_users', JSON.stringify(users));
         localStorage.setItem('tc_user',  user);
 
-        // keep progress compatible with app.js
-        const progress = JSON.parse(localStorage.getItem('tc_progress') || '{"done":[],"unlockedLevels":[1],"scores":[]}');
-        progress.user = { u: user, p: pass };
-        localStorage.setItem('tc_progress', JSON.stringify(progress));
+        // Remove legacy plaintext credentials from progress data.
+        const progress = readStoredObject('tc_progress', {});
+        if (progress.user) {
+          delete progress.user;
+          localStorage.setItem('tc_progress', JSON.stringify(progress));
+        }
 
         showMsg('Account created! Redirecting...', 'success');
         setTimeout(() => window.location.href = 'index.html', 1200);
 
       } else {
         // check tc_users, fall back to tc_progress
-        const progress = JSON.parse(localStorage.getItem('tc_progress') || '{}');
-        const valid = (users[user] === pass) ||
-                      (progress.user?.u === user && progress.user?.p === pass);
+        const progress = readStoredObject('tc_progress', {});
+        const storedName = Object.keys(users).find(name => name.toLowerCase() === user.toLowerCase());
+        const legacyUser = progress.user?.u === user && progress.user?.p === pass;
+        const valid = (storedName && users[storedName] === pass) || legacyUser;
 
         if (!valid) return showMsg('Incorrect username or password.', 'error');
+
+        // Migrate accounts created by older versions and delete their legacy plaintext copy.
+        if (legacyUser) {
+          users[user] = pass;
+          localStorage.setItem('tc_users', JSON.stringify(users));
+          delete progress.user;
+          localStorage.setItem('tc_progress', JSON.stringify(progress));
+        }
 
         localStorage.setItem('tc_user', user);
 
