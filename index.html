@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; upgrade-insecure-requests" />
+  <title>TagCraft — Learn HTML from Zero to Hero</title>
+  <meta name="description" content="TagCraft is an interactive HTML learning platform with 20 lessons, quizzes, live playground, and progress tracking." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav id="navbar">
+    <span class="nav-logo" id="logo-btn">⟨/⟩ TagCraft</span>
+    <div class="nav-spacer"></div>
+    <span id="nav-user"></span>
+    <button class="nav-btn nav-btn-outline" id="btn-progress">Progress</button>
+    <button class="nav-btn icon-btn" id="btn-dark" title="Toggle dark mode">🌙</button>
+    <button class="nav-btn nav-btn-solid" id="btn-auth">Login / Sign Up</button>
+  </nav>
+
+  <!-- ══ HOME PAGE ══ -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <h1>Learn HTML from<br />Zero to Hero</h1>
+      <p>Master HTML through 20 structured lessons, live coding playground, quizzes, and a progress tracker — all in your browser, for free.</p>
+      <button class="btn-hero" id="btn-start">Start Learning</button>
+    </div>
+    <div class="feature-cards">
+      <div class="feat-card">
+        <div class="feat-icon">📚</div>
+        <h3>20 Structured Lessons</h3>
+        <p>Four progressive levels from basic tags to advanced forms and tables.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <h3>Live Playground</h3>
+        <p>Edit code and see results instantly — no setup, no downloads required.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🧠</div>
+        <h3>Level Quizzes</h3>
+        <p>10-question timed quizzes per level. Score 80%+ to unlock the next level.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📈</div>
+        <h3>Progress Tracking</h3>
+        <p>Your progress, quiz history, and scores saved automatically in your browser.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ INTRO PAGE ══ -->
+  <section class="page" id="page-intro">
+    <div class="intro-wrap">
+      <h1>What is HTML?</h1>
+      <p>HTML stands for <strong>HyperText Markup Language</strong>. It is the standard language used to create and structure content on the web. Every webpage you visit is built with HTML at its core.</p>
+      <p>HTML uses <em>tags</em> — special keywords wrapped in angle brackets like <code>&lt;p&gt;</code> or <code>&lt;h1&gt;</code> — to mark up text, images, links, and more.</p>
+
+      <h2>A Brief History of HTML</h2>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-year">1989</div><p>Tim Berners-Lee proposes the World Wide Web at CERN.</p></div>
+        <div class="tl-item"><div class="tl-year">1991</div><p>First version of HTML published with 18 elements.</p></div>
+        <div class="tl-item"><div class="tl-year">1995</div><p>HTML 2.0 — first standard specification.</p></div>
+        <div class="tl-item"><div class="tl-year">1999</div><p>HTML 4.01 — widely adopted, brought CSS and scripting support.</p></div>
+        <div class="tl-item"><div class="tl-year">2008</div><p>HTML5 draft published, introducing semantic tags and multimedia.</p></div>
+        <div class="tl-item"><div class="tl-year">2014</div><p>HTML5 becomes official W3C Recommendation.</p></div>
+        <div class="tl-item"><div class="tl-year">Now</div><p>HTML Living Standard — continuously updated by WHATWG.</p></div>
+      </div>
+
+      <h2>Is HTML a Programming Language?</h2>
+      <p>No — HTML is a <strong>markup language</strong>, not a programming language. It doesn't have logic, loops, or conditions. It simply describes the structure and meaning of content. Programming languages like JavaScript add behaviour; CSS adds style; HTML provides the skeleton.</p>
+
+      <h2>How Browsers Render HTML</h2>
+      <p>When you open a webpage, the browser downloads the HTML file and parses it top-to-bottom, building a <strong>DOM (Document Object Model)</strong> — a tree of elements. It then combines the DOM with CSS styles to paint pixels on your screen.</p>
+
+      <h2>Quick Facts</h2>
+      <div class="fun-facts">
+        <div class="fun-fact">There are over <strong>1.9 billion</strong> websites on the internet — all use HTML.</div>
+        <div class="fun-fact">The most used HTML tag is <strong>&lt;div&gt;</strong>, the generic container.</div>
+        <div class="fun-fact">Browsers can parse and render HTML in <strong>milliseconds</strong>.</div>
+        <div class="fun-fact">The same HTML works on desktop, tablet, and mobile — just style it differently.</div>
+      </div>
+
+      <button class="btn-begin" id="btn-begin">Begin Lessons →</button>
+    </div>
+  </section>
+
+  <!-- ══ LESSONS PAGE ══ -->
+  <section class="page" id="page-lessons">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-inner">
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>Overall Progress</span>
+            <span id="sb-prog-label">0/20</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="sb-prog-fill"></div>
+          </div>
+        </div>
+        <div id="sidebar-levels"></div>
+      </div>
+    </aside>
+
+    <!-- Lesson Content -->
+    <main class="lesson-content">
+      <div class="lesson-meta">
+        <span class="lv-pill" id="lesson-level-badge">Level 1</span>
+      </div>
+      <h1 id="lesson-title">Welcome</h1>
+      <div class="lesson-body" id="lesson-body">
+        <p>Select a lesson from the sidebar to begin.</p>
+      </div>
+
+      <!-- Live Playground -->
+      <div class="playground">
+        <div class="playground-header">
+          Live Playground — edit the code, see it render instantly
+        </div>
+        <div class="playground-wrap">
+          <textarea id="playground-input" spellcheck="false" placeholder="Write HTML here..."></textarea>
+          <iframe id="playground-preview" title="Preview"></iframe>
+        </div>
+      </div>
+
+      <!-- Lesson Navigation -->
+      <div class="lesson-nav">
+        <button class="btn-nav" id="btn-prev-lesson">← Previous</button>
+        <button class="btn-nav" id="btn-next-lesson">Next →</button>
+      </div>
+    </main>
+
+  </section>
+
+  <!-- ══ QUIZ PAGE ══ -->
+  <section class="page" id="page-quiz">
+    <div class="quiz-wrap">
+      <div class="quiz-header">
+        <h1 id="quiz-level-title">Level Quiz</h1>
+        <div class="quiz-timer" id="quiz-timer">7:00</div>
+      </div>
+      <div class="quiz-progress">
+        <span id="q-num">Question 1 of 10</span>
+        <div class="qprog-bar">
+          <div class="qprog-fill" id="qprog-fill"></div>
+        </div>
+      </div>
+      <div class="question-card">
+        <p class="question-text" id="question-text"></p>
+        <div class="options" id="options"></div>
+        <p class="feedback-msg" id="feedback-msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ RESULTS PAGE ══ -->
+  <section class="page" id="page-results">
+    <div class="results-wrap">
+      <div class="score-circle" id="score-circle">
+        <div class="score-val" id="score-val">0%</div>
+      </div>
+      <h2 id="results-title">Results</h2>
+      <p id="results-score-text"></p>
+      <p class="results-msg" id="results-msg"></p>
+      <div class="results-actions" id="results-actions"></div>
+    </div>
+  </section>
+
+  <!-- ══ PROGRESS PAGE ══ -->
+  <section class="page" id="page-progress">
+    <div class="progress-page">
+      <h1>Your Progress</h1>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-lessons">0</div><div class="stat-label">Lessons Done</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-quizzes">0</div><div class="stat-label">Quizzes Taken</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-levels">1</div><div class="stat-label">Levels Unlocked</div></div>
+      </div>
+
+      <h2 class="section-title">Level Progress</h2>
+      <div class="level-bars" id="level-bars"></div>
+
+      <h2 class="section-title">Quiz History (last 8)</h2>
+      <table class="history-table">
+        <thead>
+          <tr><th>Level</th><th>Score</th><th>Result</th><th>Date</th></tr>
+        </thead>
+        <tbody id="quiz-history">
+          <tr><td colspan="4" class="empty-row">No quizzes taken yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
